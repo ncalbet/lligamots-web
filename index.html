@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Lligamots: el joc diari de paraules en català</title>
+  <meta name="description" content="Cada dia, dos reptes: troba els grups de paraules que tenen alguna cosa en comú. Gratis i sense anuncis. Un joc d'AprènCatalà.">
+  <!-- La porta del joc (des del 22/12/2026). El joc NO viu aquí: joc.js, els estils i el compte
+       es carreguen d'app.aprencatala.cat, els mateixos fitxers que fa servir l'app (decisió de
+       l'usuari del 21/12: «no vull duplicats ni rànquings paral·lels»). Aquí només hi ha
+       l'embolcall: la barra, la portada, les finestres d'avís i l'entrada amb Google.
+       La política de seguretat és la de l'app, amb app.aprencatala.cat, d'on venen les peces. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self';
+    script-src 'self' 'unsafe-inline' https://app.aprencatala.cat https://www.gstatic.com https://apis.google.com;
+    style-src 'self' 'unsafe-inline' https://app.aprencatala.cat https://fonts.googleapis.com;
+    font-src https://fonts.gstatic.com;
+    img-src 'self' https://app.aprencatala.cat https://*.googleusercontent.com;
+    connect-src 'self' https://*.googleapis.com;
+    frame-src https://apren-catala.firebaseapp.com;
+    object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="google" content="notranslate">
+  <meta name="theme-color" content="#1a2f4e">
+  <link rel="canonical" href="https://lligamots.cat/">
+  <link rel="icon" type="image/png" sizes="32x32" href="https://app.aprencatala.cat/favicon-32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <!-- Les peces vénen d'app.aprencatala.cat amb etiquetes fixes (no amb document.write: Chrome
+       bloqueja els scripts d'un altre domini escrits així quan la connexió és lenta). Per provar
+       la porta en local, una còpia amb aquestes adreces canviades per la carpeta de l'app. -->
+  <link rel="stylesheet" href="https://app.aprencatala.cat/app.css">
+  <script>
+    // El mode clar o fosc: el que s'hagi triat aquí o, si no, el del sistema (com l'app).
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('cat_theme'); } catch (e) {}
+      if (!t) t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+    })();
+  </script>
+  <style>
+    /* Només el que és de la porta; la resta ve d'app.css. */
+    .ct-body { max-width: 560px; margin: 0 auto; }
+    @media (max-width: 700px) { .ct-body { padding-bottom: 20px; } }   /* aquí no hi ha barra a baix */
+    .porta-compte { background: none; border: 1px solid rgba(255,255,255,0.25); color: #fff; border-radius: 999px; padding: 5px 12px; font: 500 13px 'DM Sans', sans-serif; cursor: pointer; }
+    .porta-com { max-width: 560px; margin: 0 auto; padding: 0 20px 8px; color: var(--text); }
+    /* L'última frase de «Com es juga» (el temps i el rànquing) ja surt sota les targetes. */
+    .porta-com p:last-of-type { display: none; }
+    .porta-com h2 { font-family: 'Fraunces', serif; font-weight: 400; font-size: 19px; color: var(--heading); margin: 8px 0 10px; }
+    /* Amb un tauler obert, la portada no hi fa res: només es veu amb les dues targetes. */
+    #ct-body:has(.joc-tauler) ~ .porta-com, #ct-body:has(.joc-tauler) ~ .porta-peu .porta-promo { display: none; }
+    .porta-peu { max-width: 560px; margin: 0 auto; padding: 8px 20px 32px; font-size: 13px; color: var(--muted); line-height: 1.6; }
+    .porta-peu a { color: var(--muted); }
+    .porta-promo { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; margin: 8px 0 18px; color: var(--text); font-size: 14px; }
+    .porta-promo a { color: var(--heading); font-weight: 500; }
+  </style>
+</head>
+<body>
+
+<div class="ct-header">
+  <a class="ct-logo" href="https://aprencatala.cat/" style="color:#fff;text-decoration:none;" title="AprènCatalà: aprèn català, gratis i sense anuncis">Aprèn<span>Català</span></a>
+  <div class="ct-stats">
+    <button class="ct-theme-toggle" id="ct-theme-toggle" onclick="portaCanviaTema()" aria-label="Canviar tema" title="Mode clar / fosc">🌙</button>
+    <button class="porta-compte" id="porta-compte" style="display:none;" onclick="portaTancaSessio()">Tanca la sessió</button>
+  </div>
+</div>
+
+<main class="ct-body" id="ct-body"></main>
+
+<section class="porta-com" id="porta-com"></section>
+
+<footer class="porta-peu">
+  <div class="porta-promo">Vols aprendre català? <a href="https://aprencatala.cat/">AprènCatalà</a> té exercicis de l'A1 al C1, amb teoria i àudio. Gratis i sense anuncis.</div>
+  Lligamots és un joc d'<a href="https://aprencatala.cat/">AprènCatalà</a>. ·
+  <a href="https://aprencatala.cat/privacitat.html">Privacitat</a> ·
+  <a href="mailto:suport@aprencatala.cat">suport@aprencatala.cat</a>
+</footer>
+
+<script>
+// ── El que joc.js i compte.js esperen de la pàgina (a l'app, d'index.html) ──
+var JOC_PORTA = true;                 // el joc sol: sense «← Inici» (joc.js, jocALaPorta)
+var _navState = { screen: 'joc' };    // aquí sempre és la pantalla del joc
+
+// Els textos de compte.js, en l'idioma de la pantalla: aquí sempre el català.
+function txl(l, clau, ca) { return ca; }
+function langDe() { return ''; }
+
+// Les finestres d'avís, com les de l'app (mateixes classes d'app.css).
+function showAlert(msg) {
+  var el = document.createElement('div');
+  el.className = 'ct-modal-overlay';
+  el.innerHTML = '<div class="ct-modal"><p>' + msg + '</p><button class="ct-btn primary" onclick="this.closest(\'.ct-modal-overlay\').remove()">D\'acord</button></div>';
+  document.body.appendChild(el);
+}
+function showConfirm(msg, onConfirm) {
+  var el = document.createElement('div');
+  el.className = 'ct-modal-overlay';
+  el.innerHTML = '<div class="ct-modal"><p>' + msg + '</p><div class="ct-modal-btns"><button class="ct-btn secondary" onclick="this.closest(\'.ct-modal-overlay\').remove()">Cancel·lar</button><button class="ct-btn primary" id="ct-confirm-ok">Sí, continua</button></div></div>';
+  document.body.appendChild(el);
+  el.querySelector('#ct-confirm-ok').onclick = function () { el.remove(); onConfirm(); };
+}
+
+// Entrar amb Google. Com fbHandleSignIn d'index.html, però sense el Perfil, que aquí no hi és.
+async function fbHandleSignIn() {
+  if (!window.fbSignIn) { showAlert('Carregant, espera un moment...'); return; }
+  try {
+    await window.fbSignIn();
+  } catch (e) {
+    if (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request') return;
+    if (e.code === 'auth/account-exists-with-different-credential') {
+      showAlert('Ja tens un compte amb aquest correu. Entra amb el correu i la contrasenya.');
+    } else {
+      showAlert('No s\'ha pogut entrar. Torna-ho a provar.');
+    }
+  }
+}
+async function portaTancaSessio() {
+  if (window.fbSignOut) await window.fbSignOut();
+}
+
+function portaCanviaTema() {
+  var fosc = document.documentElement.getAttribute('data-theme') === 'dark';
+  if (fosc) document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme', 'dark');
+  try { localStorage.setItem('cat_theme', fosc ? 'light' : 'dark'); } catch (e) {}
+  portaIconaTema();
+}
+function portaIconaTema() {
+  var b = document.getElementById('ct-theme-toggle');
+  if (b) b.textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? '☀️' : '🌙';
+}
+
+</script>
+
+<!-- Les peces del joc, de l'app: les comunes, el compte, el joc i Firebase (en aquest ordre). -->
+<script src="https://app.aprencatala.cat/comu.js"></script>
+<script src="https://app.aprencatala.cat/compte.js"></script>
+<script src="https://app.aprencatala.cat/joc.js"></script>
+<script type="module" src="https://app.aprencatala.cat/firebase.js"></script>
+
+<script>
+// ── En obrir la porta ──
+// La portada: com es juga, el mateix text que la finestra «?» de l'app (jocAjudaHTML de
+// joc.js). Com que aquí es veu sempre, la finestra no surt sola la primera vegada.
+(function () {
+  portaIconaTema();
+  if (typeof renderJoc !== 'function') {
+    document.getElementById('ct-body').innerHTML = '<div class="ct-card"><p style="margin:0;">No s\'ha pogut carregar el joc. Comprova la connexió i torna-ho a provar.</p></div>';
+    return;
+  }
+  if (!jocVisible()) {
+    document.getElementById('ct-body').innerHTML = '<div class="joc"><div style="font-family:\'Fraunces\',serif;font-size:24px;color:var(--heading);margin-bottom:8px;">' + escText(JOC_NOM) + '</div><p>Aviat, aquí: cada dia, dos reptes de paraules en català.</p></div>';
+    return;
+  }
+  if (!jocAjudaVista()) {
+    try { localStorage.setItem(JOC_KEY, JSON.stringify(Object.assign({}, jocLocal(), { ajudaVista: true }))); } catch (e) {}
+  }
+  document.getElementById('porta-com').innerHTML = '<h2>Com es juga</h2>' + jocAjudaHTML(null);
+  renderJoc();
+})();
+
+// Iniciar o tancar la sessió (firebase.js ho avisa amb fb-auth-change): el botó de la barra,
+// el pseudònim del compte (el d'aquí és d'un altre lloc web que l'app: el del núvol mana si és
+// més nou, com syncPseudonim d'index.html) i el joc, que puja el que s'hagi jugat sense compte.
+document.addEventListener('fb-auth-change', async function (e) {
+  var user = e.detail;
+  document.getElementById('porta-compte').style.display = user ? '' : 'none';
+  if (user && window.fbLoadProfile) {
+    var remot = await window.fbLoadProfile();
+    if (remot && remot.pseudo !== undefined) {
+      var local = safeParse('cat_profile_v1') || {};
+      if ((+remot.at || 0) > (+local.at || 0)) {
+        try { localStorage.setItem('cat_profile_v1', JSON.stringify({ pseudo: remot.pseudo, at: +remot.at || 0 })); } catch (err) {}
+      }
+    }
+  }
+  if (typeof jocSessioCanvia === 'function' && jocVisible()) jocSessioCanvia(user);
+});
+</script>
+</body>
+</html>

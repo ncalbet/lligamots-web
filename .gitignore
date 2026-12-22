@@ -1,0 +1,5 @@
+# Llista blanca, com els altres repos del projecte: un fitxer nou s'ha de nomenar aquí o no pujarà.
+/*
+!/.gitignore
+!/index.html
+!/CNAME
