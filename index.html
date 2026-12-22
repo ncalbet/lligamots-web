@@ -113,8 +113,12 @@ async function fbHandleSignIn() {
     }
   }
 }
+// El pseudònim és del compte (al núvol hi és): en sortir se'n va d'aquí, i qui entri després en
+// aquest navegador no el troba com si fos seu. Les partides ja les separa joc.js.
 async function portaTancaSessio() {
-  if (window.fbSignOut) await window.fbSignOut();
+  if (!window.fbSignOut) return;
+  await window.fbSignOut();
+  try { localStorage.removeItem('cat_profile_v1'); } catch (e) {}
 }
 
 function portaCanviaTema() {
