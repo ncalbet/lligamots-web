@@ -158,6 +158,11 @@ function portaIconaTema() {
   renderJoc();
 })();
 
+// Un compte creat aquí (ho diu Firebase): s'apunta que ve del joc. Els que ja existien, no.
+document.addEventListener('fb-compte-nou', function (e) {
+  if (typeof jocCompteNou === 'function') jocCompteNou(e.detail);
+});
+
 // Iniciar o tancar la sessió (firebase.js ho avisa amb fb-auth-change): el botó de la barra,
 // el pseudònim del compte (el d'aquí és d'un altre lloc web que l'app: el del núvol mana si és
 // més nou, com syncPseudonim d'index.html) i el joc, que puja el que s'hagi jugat sense compte.
