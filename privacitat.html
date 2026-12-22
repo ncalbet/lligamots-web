@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Privacitat a Lligamots</title>
+  <meta name="description" content="Quines dades fa servir Lligamots, el joc diari de paraules en català, i com les pots esborrar.">
+  <!-- La versió curta. La completa, que és la que mana, és a aprencatala.cat/privacitat.html (2.10):
+       si en canvia una, s'ha de mirar l'altra. Decisió de l'usuari del 22/12/2026. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none';
+    script-src 'unsafe-inline';
+    style-src 'unsafe-inline' https://app.aprencatala.cat https://fonts.googleapis.com;
+    font-src https://fonts.gstatic.com;
+    img-src https://app.aprencatala.cat;
+    base-uri 'none'; form-action 'none'">
+  <meta name="google" content="notranslate">
+  <meta name="theme-color" content="#1a2f4e">
+  <link rel="canonical" href="https://lligamots.cat/privacitat.html">
+  <link rel="icon" type="image/png" sizes="32x32" href="https://app.aprencatala.cat/favicon-32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://app.aprencatala.cat/app.css">
+  <script>
+    // El mode clar o fosc: el que s'hagi triat al joc o, si no, el del sistema.
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('cat_theme'); } catch (e) {}
+      if (!t) t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+    })();
+  </script>
+  <style>
+    .priv { max-width: 560px; margin: 0 auto; padding: 24px 20px 40px; font-size: 16px; line-height: 1.65; color: var(--text); }
+    .priv h1 { font-family: 'Fraunces', serif; font-weight: 400; font-size: 27px; line-height: 1.25; color: var(--heading); margin: 16px 0 4px; }
+    .priv h2 { font-family: 'Fraunces', serif; font-weight: 400; font-size: 19px; color: var(--heading); margin: 26px 0 6px; }
+    .priv p { margin: 0 0 12px; }
+    .priv a { color: var(--heading); }
+    .priv .data { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+
+<div class="ct-header">
+  <a class="ct-logo" href="https://aprencatala.cat/" style="color:#fff;text-decoration:none;" title="AprènCatalà: aprèn català, gratis i sense anuncis">Aprèn<span>Català</span></a>
+</div>
+
+<main class="priv">
+  <a href="./">← Torna al joc</a>
+  <h1>Privacitat a Lligamots</h1>
+  <p class="data">Última actualització: [data del llançament]</p>
+
+  <p><strong>Pots jugar sense compte i sense donar cap dada.</strong> Aquí no hi ha anuncis, ni galetes de seguiment, ni cap eina d'estadístiques.</p>
+
+  <h2>Si jugues sense compte</h2>
+  <p>Les partides es queden al teu navegador. Si després hi inicies la sessió, passen al teu compte.</p>
+
+  <h2>Si et fas un compte</h2>
+  <p>És un compte d'AprènCatalà, i serveix per als dos llocs. En desem el correu (i el nom, si entres amb Google), que has arribat pel joc i, de cada repte acabat, els errors, el temps i les paraules que has triat a cada intent. Ho fem servir per guardar les teves estadístiques, detectar trampes i millorar el joc.</p>
+
+  <h2>Al rànquing només hi surts si hi entres</h2>
+  <p>Qui tingui la sessió iniciada hi veurà el teu pseudònim, els errors, el temps, els punts i els dies jugats. Mai el teu correu. Quan en surts, s'esborren els resultats que hi tenies.</p>
+
+  <h2>Qui hi intervé</h2>
+  <p>Els comptes, les partides i els reptes són a Google Firebase; la pàgina s'allotja a GitHub Pages, i les lletres són de Google Fonts. Tots tres reben la teva adreça IP. Poden tractar dades fora de l'Espai Econòmic Europeu, amb les garanties del RGPD.</p>
+
+  <h2>Els teus drets</h2>
+  <p>Pots consultar, corregir o esborrar les teves dades, i retirar el consentiment quan vulguis. Mira com <a href="https://aprencatala.cat/eliminar-compte.html">eliminar el compte</a> o escriu a <a href="mailto:privacitat@aprencatala.cat">privacitat@aprencatala.cat</a>. També pots reclamar davant l'Autoritat Catalana de Protecció de Dades.</p>
+  <p>El responsable és l'equip d'AprènCatalà. Tens tots els detalls (base legal, terminis, proveïdors) a la <a href="https://aprencatala.cat/privacitat.html">política de privacitat completa</a>.</p>
+</main>
+
+</body>
+</html>
