@@ -46,7 +46,7 @@
     /* Només el que és de la porta; la resta ve d'app.css. */
     .ct-body { max-width: 560px; margin: 0 auto; }
     @media (max-width: 700px) { .ct-body { padding-bottom: 20px; } }   /* aquí no hi ha barra a baix */
-    .porta-compte { background: none; border: 1px solid rgba(255,255,255,0.25); color: #fff; border-radius: 999px; padding: 5px 12px; font: 500 13px 'DM Sans', sans-serif; cursor: pointer; }
+    .porta-compte { background: none; border: 1px solid rgba(255,255,255,0.25); color: #fff; border-radius: 999px; padding: 5px 12px; font: 500 13px 'DM Sans', sans-serif; white-space: nowrap; cursor: pointer; }
     .porta-com { max-width: 560px; margin: 0 auto; padding: 0 20px 8px; color: var(--text); }
     /* L'última frase de «Com es juga» (el temps i el rànquing) ja surt sota les targetes. */
     .porta-com p:last-of-type { display: none; }
@@ -145,6 +145,8 @@ function portaIconaTema() {
 <script src="https://app.aprencatala.cat/compte.js"></script>
 <script src="https://app.aprencatala.cat/joc.js"></script>
 <script type="module" src="https://app.aprencatala.cat/firebase.js"></script>
+<!-- Per Nadal, l'arbret que fa nevar, també de l'app. Amb async: el joc no l'espera mai. -->
+<script async src="https://app.aprencatala.cat/nadal.js"></script>
 
 <script>
 // ── En obrir la porta ──
