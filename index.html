@@ -11,11 +11,11 @@
        l'embolcall: la barra, la portada, les finestres d'avís i l'entrada amb Google.
        La política de seguretat és la de l'app, amb app.aprencatala.cat, d'on venen les peces. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self';
-    script-src 'self' 'unsafe-inline' https://app.aprencatala.cat https://www.gstatic.com https://apis.google.com;
+    script-src 'self' 'unsafe-inline' https://app.aprencatala.cat https://www.gstatic.com https://apis.google.com https://cloud.umami.is;
     style-src 'self' 'unsafe-inline' https://app.aprencatala.cat https://fonts.googleapis.com;
     font-src https://fonts.gstatic.com;
     img-src 'self' https://app.aprencatala.cat https://*.googleusercontent.com;
-    connect-src 'self' https://*.googleapis.com;
+    connect-src 'self' https://*.googleapis.com https://gateway.umami.is;
     frame-src https://apren-catala.firebaseapp.com;
     object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="google" content="notranslate">
@@ -126,6 +126,13 @@ async function portaTancaSessio() {
   try { localStorage.removeItem('cat_profile_v1'); } catch (e) {}
 }
 
+// La mesura (Umami, sense galetes): joc.js diu què ha passat (jocMesura) i aquí s'envia. Si un
+// bloquejador ha aturat Umami, no passa res. El que s'envia és a privacitat.html.
+function portaMesura(que, dades) {
+  if (!window.umami || typeof window.umami.track !== 'function') return;
+  Promise.resolve(window.umami.track(que, dades)).catch(function () {});
+}
+
 function portaCanviaTema() {
   var fosc = document.documentElement.getAttribute('data-theme') === 'dark';
   if (fosc) document.documentElement.removeAttribute('data-theme');
@@ -147,6 +154,8 @@ function portaIconaTema() {
 <script type="module" src="https://app.aprencatala.cat/firebase.js"></script>
 <!-- Per Nadal, l'arbret que fa nevar, també de l'app. Amb async: el joc no l'espera mai. -->
 <script async src="https://app.aprencatala.cat/nadal.js"></script>
+<!-- Umami: visites i com van les partides, sense galetes (privacitat.html i aprencatala.cat/privacitat.html, 2.9). -->
+<script defer src="https://cloud.umami.is/script.js" data-website-id="4e0f4e64-f43a-4cee-8d9a-999d1b98e036" data-domains="lligamots.cat"></script>
 
 <script>
 // ── En obrir la porta ──
